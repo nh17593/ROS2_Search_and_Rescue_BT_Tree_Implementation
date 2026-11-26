@@ -1,0 +1,32 @@
+/**:
+  ros__parameters:
+    use_sim_time: true
+    mission_id: house_search_001
+    global_frame: map
+    success_distance: 2.0
+    max_transform_fallback_age: 1.0
+    consistency_radius: 1.0
+    tick_hz: 5.0
+    max_inference_hz: 5.0
+    response_retry_sec: 8.0
+    # Dedicated topic avoids the per-robot SLAM /map remap. Both BTs therefore
+    # evaluate rescue approach poses against the same complete merged grid.
+    response_map_topic: /mission/merged_map
+
+exploration_partitioner:
+  ros__parameters:
+    use_sim_time: true
+    split_x: -1.75
+    overlap: 0.20
+    # A completed robot waits for a victim report instead of entering the
+    # peer's active sector and competing for the same narrow corridor.
+    work_stealing_enabled: false
+
+mission_monitor:
+  ros__parameters:
+    use_sim_time: true
+    mission_id: house_search_001
+    global_frame: map
+    robot_frames: [robot1/base_footprint, robot2/base_footprint]
+    success_distance: 2.0
+    timeout_sec: 300.0

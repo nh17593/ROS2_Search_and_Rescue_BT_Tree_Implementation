@@ -1,0 +1,9 @@
+std_msgs/Header header
+string mission_id
+bool victim_found
+bool robot1_nearby
+bool robot2_nearby
+bool confirmed
+bool timed_out
+float32 detection_time_sec
+float32 confirmation_time_sec

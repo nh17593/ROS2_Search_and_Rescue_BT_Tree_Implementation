@@ -1,0 +1,9 @@
+known_pose_map_merger:
+  ros__parameters:
+    use_sim_time: true
+    robot1_x: -3.5
+    robot1_y: 3.5
+    robot1_yaw: 0.0
+    robot2_x: 6.3
+    robot2_y: 1.8
+    robot2_yaw: 0.0

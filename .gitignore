@@ -1,0 +1,12 @@
+.deps/
+/build/
+/install/
+/log/
+/ros2_ws/build/
+/ros2_ws/install/
+/ros2_ws/log/
+__pycache__/
+*.pyc
+.pytest_cache/
+trial_results.csv
+ros2_ws/src/midterm/models/*.onnx

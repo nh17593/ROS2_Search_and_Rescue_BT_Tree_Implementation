@@ -1,0 +1,5 @@
+std_msgs/Header header
+string mission_id
+string robot_id
+geometry_msgs/Point robot_position
+float32 distance_to_victim
