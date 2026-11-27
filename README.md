@@ -64,6 +64,24 @@ Each robot runs the same behavior implementation. Parameters give Robot 1 the le
 sector and first approach angle, while Robot 2 receives the right sector and the
 opposite approach angle. Symmetric code means either robot can be the finder.
 
+## Algorithm summary
+
+1. Each robot builds a namespaced SLAM map while a known-pose merger transforms both
+   occupancy grids into the common `map` frame.
+2. The merged grid is divided into complementary exploration sectors. Robot 1 searches
+   the western sector and Robot 2 searches the eastern sector using frontier goals and
+   Nav2. Separate starting rooms and a narrow overlap reduce duplicated work.
+3. Each camera runs YOLOX person detection. A clustered detection is projected onto
+   the ground plane using the image-time camera transform and published as a typed,
+   reliable, transient-local victim report.
+4. A reactive PyTrees selector gives a victim report priority over exploration. Both
+   robots stop their explorers, choose distinct collision-checked approach poses, and
+   send cancellable Nav2 goals. A failed response temporarily resumes mapping before
+   retrying.
+5. An independent monitor evaluates both current robot TF poses. The mission succeeds
+   only when both robots are simultaneously within the inclusive 2.0 m threshold, and
+   otherwise terminates at 300 simulated seconds.
+
 ## Behavior Tree
 
 The root is a memoryless Selector, so it reevaluates priority on every 5 Hz tick:
@@ -103,6 +121,24 @@ sequence fails at `Response retry ready`, so the root Selector runs `Maintain as
 exploration`. When the cooldown expires, the tree stops exploration before making the
 next rescue attempt. This guarantees that the explorer and rescue action never own
 Nav2 simultaneously while still allowing SLAM to reveal a doorway or connecting path.
+
+### Behavior Tree diagrams
+
+Both robots use the same tree structure so either robot can become the finder or the
+responder. Their `robot_id`, TF frames, exploration sectors, and first approach angles
+are parameters rather than separate control algorithms.
+
+#### Robot 1
+
+![Robot 1 search-and-rescue Behavior Tree](docs/images/robot1_bt.svg)
+
+#### Robot 2
+
+![Robot 2 search-and-rescue Behavior Tree](docs/images/robot2_bt.svg)
+
+The editable Graphviz sources are
+[`docs/bt_robot1.dot`](docs/bt_robot1.dot) and
+[`docs/bt_robot2.dot`](docs/bt_robot2.dot).
 
 ## Exploration strategy
 
@@ -309,6 +345,42 @@ timeout, detection time, and total time. It is latched for late subscribers.
 
 The old `Status.msg` remains for compatibility. The old `sub.py` state machine is not
 installed or launched, because it would compete with the BT for explorer/Nav2 control.
+
+## Sources and attribution
+
+The project uses or builds on the following software and course work:
+
+- The group’s submitted midterm code, based on
+  [E-Mund/robotics-midterm](https://github.com/E-Mund/robotics-midterm), supplied the
+  original house world, human actor, Waffle integration, and YOLOX detector pipeline.
+- The course Assignment 4 search-and-rescue Behavior Tree implementation supplied the
+  starting BT concepts. The final project replaces that single-robot exercise with
+  two namespaced trees, exploration control, typed coordination, map merging, retries,
+  and independent success measurement.
+- [ROS 2 Humble](https://docs.ros.org/en/humble/),
+  [Navigation2](https://navigation.ros.org/), and
+  [SLAM Toolbox](https://github.com/SteveMacenski/slam_toolbox) provide middleware,
+  navigation, costmaps, planners, controllers, and online mapping.
+- [py_trees](https://py-trees.readthedocs.io/) and
+  [py_trees_ros](https://py-trees-ros.readthedocs.io/) provide Behavior Tree
+  composites, lifecycle integration, and ROS 2 execution.
+- [TurtleBot3 Simulations](https://github.com/ROBOTIS-GIT/turtlebot3_simulations)
+  provides the Waffle model and stock house used by Gazebo Classic.
+- [frontier_exploration_ros2](https://github.com/mertgulerx/frontier_exploration_ros2),
+  vendored under `ros2_ws/src` from commit `0d61180`, provides frontier extraction,
+  suppression, goal dispatch, and the exploration control service. Its Apache-2.0
+  license and citation metadata remain in the vendored package.
+- The detector weights are the Apache-2.0
+  [OpenCV Zoo YOLOX model](https://github.com/opencv/opencv_zoo/tree/main/models/object_detection_yolox).
+  The installer downloads the model and verifies its file digest.
+- OpenAI Codex was used as an AI-assisted development tool for code generation,
+  debugging, log analysis, testing, and documentation. The students remain responsible
+  for understanding and defending the algorithms, code, and experimental results.
+
+Package licenses are retained in the relevant source directories. Project-specific
+coordination, map fusion, TF aggregation, Behavior Tree leaves, detector fallback,
+mission monitoring, launch integration, tuning, and tests are documented in this
+README and `FINAL_PROJECT_PLAN.md`.
 
 ## File guide
 

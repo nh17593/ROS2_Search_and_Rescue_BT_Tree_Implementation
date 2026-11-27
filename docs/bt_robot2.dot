@@ -1,0 +1,43 @@
+digraph Robot2BT {
+  graph [label="Robot 2 Search-and-Rescue Behavior Tree", labelloc=t, fontsize=22,
+         fontname="DejaVu Sans", rankdir=TB, bgcolor="white", pad=0.25,
+         nodesep=0.25, ranksep=0.45];
+  node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=11,
+        color="#334155", fillcolor="#f8fafc"];
+  edge [color="#64748b"];
+
+  root [label="Selector\nSearch and rescue (reactive priority)", shape=octagon,
+        fillcolor="#dbeafe", color="#2563eb"];
+  complete [label="Sequence\nMission already complete", fillcolor="#dcfce7"];
+  handle [label="Memory Sequence\nHandle known victim", fillcolor="#ffedd5"];
+  announce [label="Sequence\nAnnounce local detection", fillcolor="#fef9c3"];
+  explore [label="Maintain assigned exploration\nRobot 2 eastern sector", fillcolor="#ede9fe"];
+
+  root -> complete;
+  root -> handle;
+  root -> announce;
+  root -> explore;
+
+  complete -> confirmed [label="1"];
+  confirmed [label="Both robots confirmed?"];
+
+  handle -> known [label="1"];
+  handle -> retry [label="2"];
+  handle -> stop [label="3"];
+  handle -> select [label="4"];
+  handle -> navigate [label="5"];
+  handle -> arrival [label="6"];
+  handle -> peer [label="7"];
+  known [label="Victim location known?"];
+  retry [label="Response retry ready?"];
+  stop [label="Stop frontier exploration"];
+  select [label="Select safe approach pose\nRobot 2 first angle = pi"];
+  navigate [label="Navigate to approach pose"];
+  arrival [label="Publish arrival if distance <= 2 m"];
+  peer [label="Wait for peer arrival"];
+
+  announce -> local [label="1"];
+  announce -> report [label="2"];
+  local [label="Local victim detected?"];
+  report [label="Publish canonical victim report"];
+}
